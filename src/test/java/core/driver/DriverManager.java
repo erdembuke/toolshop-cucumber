@@ -7,7 +7,7 @@ import org.openqa.selenium.WebDriver;
  * Holds one WebDriver per thread, so parallel scenarios never share a browser
  * The browser is created on first use, so scenarios that never touch the UI never open one.
  */
-public class DriverManager {
+public final class DriverManager {
 
     private static final ThreadLocal<WebDriver> DRIVER = new ThreadLocal<>();
 
