@@ -34,3 +34,9 @@ build/
 
 ### Mac OS ###
 .DS_Store
+
+### SECRETS ###
+src/test/resources/config/secrets.properties
+
+### Allure command line, downloaded by allure-maven ###
+.allure/
