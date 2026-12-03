@@ -11,13 +11,14 @@ import java.util.Properties;
  * Reads framework settings. Lookup order for each key:
  * 1. JVM system property (-Dbrowser=firefox)
  * 2. Environment variable (BROWSER=firefox): upper case, dots replaced by underscores
- * 3. config/config.properties on the classpath
+ * 3. config/config.properties, then the optional config/secrets.properties, on the classpath
  * A missing or invalid value fails fast with a clear message.
  */
 public final class ConfigReader {
 
     private static final String CONFIG_FILE = "config/config.properties";
-    private static final Properties FILE_PROPERTIES = loadFile(CONFIG_FILE);
+    private static final String SECRETS_FILE = "config/secrets.properties";
+    private static final Properties FILE_PROPERTIES = loadFiles();
 
     private ConfigReader() {
     }
@@ -31,7 +32,7 @@ public final class ConfigReader {
 
         if (value == null) {
             throw new IllegalStateException("Missing config value for '" + key + "'. Set -D"
-                    + key + ", environment variable " + envName + ", or add it to " + CONFIG_FILE);
+                    + key + ", environment variable " + envName + ", or add it to " + CONFIG_FILE + " or " + SECRETS_FILE);
         }
         return value.trim();
     }
@@ -56,18 +57,28 @@ public final class ConfigReader {
         }
     }
 
-    private static Properties loadFile(String path) {
+    private static Properties loadFiles() {
         Properties properties = new Properties();
-        try (InputStream in = ConfigReader.class.getClassLoader().getResourceAsStream(path)) {
+        if (!loadInto(properties, CONFIG_FILE)) {
+            throw new IllegalStateException("Config file not found on classpath: " + CONFIG_FILE);
+        }
+        // Optional: on CI the secrets come from environment variables instead
+        loadInto(properties, SECRETS_FILE);
+        return properties;
+    }
+
+    private static boolean loadInto(Properties properties, String path) {
+        try (InputStream in = ConfigReader.class.getClassLoader().getResourceAsStream(path)){
             if (in == null) {
-                throw new IllegalStateException("Config file not found on classpath: " + path);
+                return false;
             }
             properties.load(new InputStreamReader(in, StandardCharsets.UTF_8));
+            return true;
         } catch (IOException e) {
             throw new IllegalStateException("Could not read config file: " + path, e);
         }
-        return properties;
     }
+
 
     private static String firstNonBlank(String... candidates) {
         for (String candidate : candidates) {

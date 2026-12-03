@@ -1,6 +1,8 @@
 package core.driver;
 
 import core.config.ConfigReader;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.openqa.selenium.WebDriver;
 
 /**
@@ -9,27 +11,32 @@ import org.openqa.selenium.WebDriver;
  */
 public final class DriverManager {
 
+    private static final Logger LOG = LoggerFactory.getLogger(DriverManager.class);
     private static final ThreadLocal<WebDriver> DRIVER = new ThreadLocal<>();
 
     private DriverManager() {
-
     }
 
     public static WebDriver getDriver() {
-        if (DRIVER.get() == null) {
-            DRIVER.set(DriverFactory.createDriver(
-                    ConfigReader.get("browser"),
-                    ConfigReader.getBoolean("headless")
-            ));
+        if (!hasDriver()) {
+            String browser = ConfigReader.get("browser");
+            boolean headless = ConfigReader.getBoolean("headless");
+            LOG.info("Starting {} (headless={})", browser, headless);
+            DRIVER.set(DriverFactory.createDriver(browser, headless, ConfigReader.get("browser.language")));
         }
         return DRIVER.get();
     }
 
+    /** True if this thread already has a browser. Unlike getDriver(), never opens one */
+    public static boolean hasDriver() {
+        return DRIVER.get() != null;
+    }
+
     public static void quitDriver() {
-        WebDriver driver = DRIVER.get();
-        if (driver != null) {
+        if (hasDriver()) {
             try {
-                driver.quit();
+                LOG.info("Quitting browser");
+                DRIVER.get().quit();
             } finally {
                 DRIVER.remove();
             }
