@@ -18,7 +18,7 @@ public final class ConfigReader {
 
     private static final String CONFIG_FILE = "config/config.properties";
     private static final String SECRETS_FILE = "config/secrets.properties";
-    private static final Properties FILE_PROPERTIES = loadFiles(CONFIG_FILE);
+    private static final Properties FILE_PROPERTIES = loadFiles();
 
     private ConfigReader() {
     }
@@ -57,7 +57,7 @@ public final class ConfigReader {
         }
     }
 
-    private static Properties loadFiles(String path) {
+    private static Properties loadFiles() {
         Properties properties = new Properties();
         if (!loadInto(properties, CONFIG_FILE)) {
             throw new IllegalStateException("Config file not found on classpath: " + CONFIG_FILE);

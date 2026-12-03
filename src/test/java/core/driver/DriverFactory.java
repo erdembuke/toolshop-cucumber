@@ -22,7 +22,7 @@ public final class DriverFactory {
     private static final Dimension HEADLESS_WINDOW_SIZE = new Dimension(1920, 1080);
     private static final String CHROMIUM_HEADLESS_ARG = "--headless";
     private static final String FIREFOX_HEADLESS_ARG = "-headless";
-    private static final String LANGUAGE_PREF = "intl.accept.languages";
+    private static final String LANGUAGE_PREF = "intl.accept_languages";
 
     private DriverFactory() {
     }

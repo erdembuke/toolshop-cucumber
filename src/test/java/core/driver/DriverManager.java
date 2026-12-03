@@ -33,8 +33,7 @@ public final class DriverManager {
     }
 
     public static void quitDriver() {
-        WebDriver driver = DRIVER.get();
-        if (driver != null) {
+        if (hasDriver()) {
             try {
                 LOG.info("Quitting browser");
                 DRIVER.get().quit();

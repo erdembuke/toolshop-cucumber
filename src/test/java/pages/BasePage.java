@@ -45,6 +45,7 @@ public abstract class BasePage {
 
     protected void click(By locator) {
         log.debug("Clicking {}", locator);
+        wait.until(ExpectedConditions.elementToBeClickable(locator)).click();
     }
 
     /** Never logs the text itself: it may be a password */

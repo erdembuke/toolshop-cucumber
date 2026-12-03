@@ -4,7 +4,7 @@ import java.util.EnumMap;
 import java.util.Map;
 
 /**
- * Data Shared between the step classes of ONE scenario (e.g a price read on the product page
+ * Data Shared between the step classes of ONE scenario (e.g. a price read on the product page
  * and checked on the cart page). PicoContainer creates a fresh instance for every scenario and
  * injects the same one into every step class that asks for it in its constructor.
  */
