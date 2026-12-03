@@ -61,6 +61,11 @@ public abstract class BasePage {
         new Select(waitForVisible(locator)).selectByVisibleText(visibleText);
     }
 
+    protected void selectByValue(By locator, String value) {
+        log.debug("Selecting value '{}' in {}", value, locator);
+        new Select(waitForVisible(locator)).selectByValue(value);
+    }
+
     protected String getText(By locator) {
         return waitForVisible(locator).getText();
     }
