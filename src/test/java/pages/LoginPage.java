@@ -28,4 +28,9 @@ public class LoginPage extends BasePage {
         return getText(ERROR_MESSAGE);
     }
 
+    /** Validation message under a form field: "email" reads [data-test='email-error']. */
+    public String getFieldError(String field) {
+        return getText(dataTest(field + "-error"));
+    }
+
 }

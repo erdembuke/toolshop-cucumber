@@ -41,6 +41,16 @@ public class LoginSteps {
         loginPage.loginAs(currentUser().email(), currentUser().password());
     }
 
+    @When("the user logs in with email {string} and password {string}")
+    public void theUserLogsInWithEmailAndPassword(String email, String password) {
+        loginPage.loginAs(email, password);
+    }
+
+    @Then("the {word} field error should be {string}")
+    public void theFieldErrorShouldBe(String field, String expectedMessage) {
+        assertThat(loginPage.getFieldError(field)).isEqualTo(expectedMessage);
+    }
+
     @Then("the login error should be {string}")
     public void theLoginErrorShouldBe(String expectedMessage) {
         assertThat(loginPage.getErrorMessage()).isEqualTo(expectedMessage);
