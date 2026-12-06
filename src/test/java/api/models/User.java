@@ -7,6 +7,6 @@ import com.fasterxml.jackson.databind.annotation.JsonNaming;
  * JSON names snake_case (firstName becomes first_name) thanks to @JsonNaming
  */
 @JsonNaming(PropertyNamingStrategies.SnakeCaseStrategy.class)
-public record User(String firstName, String lastNAme, String dob, String phone,
+public record User(String firstName, String lastName, String dob, String phone,
                    String email, String password, Address address) {
 }
