@@ -4,7 +4,7 @@ Last updated: 2026-12-06. This file is the single source of truth for the test b
 
 ## Scope and conventions
 
-This is the practice backlog for the Toolshop project: 87 UI cases, 56 API cases and 8 hybrid cases, more than we will automate. Each case maps to one Gherkin scenario (or one Scenario Outline).
+This is the practice backlog for the Toolshop project: 88 UI cases, 56 API cases and 8 hybrid cases, more than we will automate. Each case maps to one Gherkin scenario (or one Scenario Outline).
 
 - **Target:** UI at https://practicesoftwaretesting.com, API at https://api.practicesoftwaretesting.com (Swagger: `/api/documentation`).
 - **ID format:** `UI-<AREA>-NN` and `API-<AREA>-NN`, e.g. `UI-AUTH-03`. The ID goes into the scenario as a tag (`@UI-AUTH-03`) so a failing Allure result points back to this file.
@@ -67,7 +67,7 @@ Things the framework already handles, recorded here so nobody removes them by ac
 
 ## Complexity tiers
 
-UI: 27 simple, 41 medium, 19 complex. API: 31 simple, 18 medium, 7 complex. We write the simple tier first.
+UI: 28 simple, 41 medium, 19 complex. API: 31 simple, 18 medium, 7 complex. We write the simple tier first.
 
 | Tier | UI rule | API rule |
 | --- | --- | --- |
@@ -79,7 +79,7 @@ UI: 27 simple, 41 medium, 19 complex. API: 31 simple, 18 medium, 7 complex. We w
 
 | Area | Simple | Medium | Complex |
 | --- | --- | --- | --- |
-| Auth | AUTH-02, 04, 05, 06, 08, 09, 16, 20 | AUTH-01, 03, 10, 11, 12, 13, 14, 15, 17, 18, 19, 22 | AUTH-07, 21 |
+| Auth | AUTH-02, 04, 05, 06, 08, 09, 16, 20, 23 | AUTH-01, 03, 10, 11, 12, 13, 14, 15, 17, 18, 19, 22 | AUTH-07, 21 |
 | Catalog | CAT-01, 02, 03, 06, 15 | CAT-04, 05, 07, 08, 10, 11, 12, 13, 16 | CAT-09, 14 |
 | Product | PRD-02, 03, 04, 05, 06 | PRD-01, 07, 08 | - |
 | Cart | CART-01 | CART-02, 03, 04, 05, 06, 07, 08 | CART-09 |
@@ -104,7 +104,7 @@ Hybrid: HYB-01 is medium; the other 7 are complex.
 
 ## UI: Authentication
 
-22 cases covering login, registration, logout and password flows. Every case that logs in uses a fresh user created through the API.
+23 cases covering login, registration, logout and password flows. Every case that logs in uses a fresh user created through the API.
 
 ### Login
 
@@ -114,13 +114,14 @@ Hybrid: HYB-01 is medium; the other 7 are complex.
 | UI-AUTH-02 | Admin logs in with valid credentials | Admin area opens | P2 | N | `UNVERIFIED` |
 | UI-AUTH-03 | Login with wrong password (fresh user) | "Invalid email or password" | P1 | N | `SRC` + `RUN`; automated in `features/ui/login.feature`|
 | UI-AUTH-04 | Login with unregistered email | "Invalid email or password" in `data-test=login-error` (API returns the same 401 for unknown email and wrong password, UI maps it to one text) | P2 | N | `RUN` + `API`; automated in `features/ui/login.feature` |
-| UI-AUTH-05 | Empty email and/or password | "Email is required" / "Password is required" | P2 | Y | `SRC` |
-| UI-AUTH-06 | Malformed email (`abc`, `abc@`, `@x.com`) | "Email format is invalid" | P2 | Y | `SRC` text; which inputs trigger it `UNVERIFIED` |
+| UI-AUTH-05 | Empty email and/or password | "Email is required" in `email-error` / "Password is required" in `password-error` | P2 | Y | `SRC` + `RUN`; automated in `features/ui/login.feature` |
+| UI-AUTH-06 | Malformed email (`abc`, `abc@`, `@x.com`) | "Email format is invalid" in `email-error`. Note: `abc@x` passes the client-side check and gets the server's generic login error | P2 | Y | `RUN` (`abc`, `abc@`, `@x.com`); automated in `features/ui/login.feature` |
+| UI-AUTH-23 | Password shorter than 3 characters (`a`) | "Password length is invalid" in `password-error` | P3 | Y | `SRC` (`minLength(3)`) + `RUN`; automated in `features/ui/login.feature` |
 | UI-AUTH-07 | 4th login after 3 wrong passwords (fresh user) | "Account locked, too many failed attempts. Please contact the administrator." Correct password is also rejected | P2 | N | `API` text and count; UI shows the API error text per `SRC` |
 | UI-AUTH-08 | Password field masks input, toggle reveals it | Input type switches between password and text | P3 | N | `UNVERIFIED` |
 | UI-AUTH-09 | Open `/account` while logged out | Redirected to the login page | P2 | N | `UNVERIFIED` |
 
-Login page locators (`RUN`): `email`, `password`, `login-submit`, `login-error`; account page title: `page-title`.
+Login page locators (`RUN`): `email`, `password`, `login-submit`, `login-error` (server error), `email-error` and `password-error` (field validation); account page title: `page-title`. Field validation runs in the browser: messages appear after the first submit, then update while typing, and no request is sent (`RUN`).
 
 ### Registration
 
@@ -365,7 +366,7 @@ Hybrid tests set up state through the API (fast, isolated) and verify it in the 
 
 | Case | Examples columns | Pattern it teaches |
 | --- | --- | --- |
-| UI-AUTH-05 / 06 | email, password, expected error | Negative input matrix |
+| UI-AUTH-05 / 06 / 23 | email, password, field, expected error | Negative input matrix (automated) |
 | UI-AUTH-12 | field, expected error | Validation texts as data |
 | UI-CAT-01 | search term | Same assertion, many inputs |
 | UI-CAT-11 / 12 | sort option label, field, direction | Parameterized sort assertion |
