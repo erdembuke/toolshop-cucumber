@@ -12,10 +12,10 @@ public class UserApi extends ApiClient {
     }
 
     public Response login(String email, String password) {
-        return request().body(new LoginRequest(email, password)).post("users/login");
+        return request().body(new LoginRequest(email, password)).post("/users/login");
     }
 
     public Response getCurrentUser(String token) {
-        return authorizedRequest(token).get("users/me");
+        return authorizedRequest(token).get("/users/me");
     }
 }
