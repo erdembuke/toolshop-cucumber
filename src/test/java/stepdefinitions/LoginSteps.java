@@ -31,15 +31,23 @@ public class LoginSteps {
         loginPage.loginAs(UserData.uniqueEmail(), UserData.WRONG_PASSWORD);
     }
 
+    @When("the customer logs in with a wrong password")
+    public void theCustomerLogsInWithWrongPassword() {
+        loginPage.loginAs(currentUser().email(), UserData.WRONG_PASSWORD);
+    }
+
     @When("the customer logs in")
     public void theCustomerLogsIn() {
-        User customer = context.get(ContextKey.CURRENT_USER, User.class);
-        loginPage.loginAs(customer.email(), customer.password());
+        loginPage.loginAs(currentUser().email(), currentUser().password());
     }
 
     @Then("the login error should be {string}")
     public void theLoginErrorShouldBe(String expectedMessage) {
         assertThat(loginPage.getErrorMessage()).isEqualTo(expectedMessage);
+    }
+
+    private User currentUser() {
+        return context.get(ContextKey.CURRENT_USER, User.class);
     }
 
 

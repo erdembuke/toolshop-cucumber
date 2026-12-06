@@ -15,4 +15,9 @@ Feature: Login page
     When the customer logs in
     Then the account page should be displayed
 
+  @negative @UI-AUTH-03
+  Scenario: Login with a wrong password
+    Given a registered customer
+    When the customer logs in with a wrong password
+    Then the login error should be "Invalid email or password"
 
