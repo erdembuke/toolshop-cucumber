@@ -113,7 +113,7 @@ Hybrid: HYB-01 is medium; the other 7 are complex.
 | UI-AUTH-01 | Fresh customer (created through the API) logs in | Account page opens; `data-test=page-title` shows "My account" | P1 | N | `RUN` |
 | UI-AUTH-02 | Admin logs in with valid credentials | Admin area opens | P2 | N | `UNVERIFIED` |
 | UI-AUTH-03 | Login with wrong password (fresh user) | "Invalid email or password" | P1 | N | `SRC` |
-| UI-AUTH-04 | Login with unregistered email | "Invalid email or password" in `data-test=login-error` (API returns the same 401 for unknown email and wrong password, UI maps it to one text) | P2 | N | `RUN` + `API` |
+| UI-AUTH-04 | Login with unregistered email | "Invalid email or password" in `data-test=login-error` (API returns the same 401 for unknown email and wrong password, UI maps it to one text) | P2 | N | `RUN` + `API`; automated in `features/ui/login.feature |
 | UI-AUTH-05 | Empty email and/or password | "Email is required" / "Password is required" | P2 | Y | `SRC` |
 | UI-AUTH-06 | Malformed email (`abc`, `abc@`, `@x.com`) | "Email format is invalid" | P2 | Y | `SRC` text; which inputs trigger it `UNVERIFIED` |
 | UI-AUTH-07 | 4th login after 3 wrong passwords (fresh user) | "Account locked, too many failed attempts. Please contact the administrator." Correct password is also rejected | P2 | N | `API` text and count; UI shows the API error text per `SRC` |
