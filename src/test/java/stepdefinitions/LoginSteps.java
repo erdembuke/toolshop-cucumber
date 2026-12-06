@@ -2,6 +2,9 @@ package stepdefinitions;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import api.models.User;
+import core.context.ContextKey;
+import core.context.ScenarioContext;
 import io.cucumber.java.en.Given;
 import io.cucumber.java.en.Then;
 import io.cucumber.java.en.When;
@@ -11,9 +14,11 @@ import testdata.UserData;
 public class LoginSteps {
 
     private final LoginPage loginPage;
+    private final ScenarioContext context;
 
-    public LoginSteps(LoginPage loginPage) {
+    public LoginSteps(LoginPage loginPage, ScenarioContext context) {
         this.loginPage = loginPage;
+        this.context = context;
     }
 
     @Given("the user is on the login page")
@@ -24,6 +29,12 @@ public class LoginSteps {
     @When("the user logs in with an unregistered email")
     public void theUserLogsInWithAnUnregisteredEmail() {
         loginPage.loginAs(UserData.uniqueEmail(), UserData.WRONG_PASSWORD);
+    }
+
+    @When("the customer logs in")
+    public void theCustomerLogsIn() {
+        User customer = context.get(ContextKey.CURRENT_USER, User.class);
+        loginPage.loginAs(customer.email(), customer.password());
     }
 
     @Then("the login error should be {string}")

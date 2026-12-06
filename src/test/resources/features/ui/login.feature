@@ -9,4 +9,10 @@ Feature: Login page
     When the user logs in with an unregistered email
     Then the login error should be "Invalid email or password"
 
+  @smoke @UI-AUTH-01
+  Scenario: Customer logs in with valid credentials
+    Given a registered customer
+    When the customer logs in
+    Then the account page should be displayed
+
 
