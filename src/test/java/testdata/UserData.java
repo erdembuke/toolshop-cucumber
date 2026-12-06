@@ -5,10 +5,13 @@ import api.models.User;
 
 import java.util.UUID;
 
-/** Builds test users. Every user gets a unique email, so parallel scenarios never share an account */
+/**
+ * Builds test users. Every user gets a unique email, so parallel scenarios never share an account
+ */
 public final class UserData {
 
     public static final String DEFAULT_PASSWORD = "Strong@Pass123";
+    public static final String WRONG_PASSWORD = "Wrong@Pass123";
 
     private UserData() {
 
