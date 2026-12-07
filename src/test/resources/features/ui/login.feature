@@ -15,6 +15,11 @@ Feature: Login page
     When the customer logs in
     Then the account page should be displayed
 
+  @shared-account @UI-AUTH-02
+  Scenario: Admin logs in with valid credentials
+    When the admin logs in
+    Then the admin dashboard should be displayed
+
   @negative @UI-AUTH-03
   Scenario: Login with a wrong password
     Given a registered customer

@@ -3,6 +3,7 @@ package stepdefinitions;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import api.models.User;
+import core.config.ConfigReader;
 import core.context.ContextKey;
 import core.context.ScenarioContext;
 import io.cucumber.java.en.Given;
@@ -39,6 +40,11 @@ public class LoginSteps {
     @When("the customer logs in")
     public void theCustomerLogsIn() {
         loginPage.loginAs(currentUser().email(), currentUser().password());
+    }
+
+    @When("the admin logs in")
+    public void theAdminLogsIn() {
+        loginPage.loginAs(ConfigReader.get("admin.email"), ConfigReader.get("admin.password"));
     }
 
     @When("the user logs in with email {string} and password {string}")
