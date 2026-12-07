@@ -46,6 +46,12 @@ public class LoginSteps {
         loginPage.loginAs(email, password);
     }
 
+    @Then("the login page should be displayed")
+    public void theLoginPageShouldBeDisplayed() {
+        loginPage.waitUntilOpen();
+        assertThat(loginPage.getCurrentUrl()).endsWith("/auth/login");
+    }
+
     @Then("the {word} field error should be {string}")
     public void theFieldErrorShouldBe(String field, String expectedMessage) {
         assertThat(loginPage.getFieldError(field)).isEqualTo(expectedMessage);

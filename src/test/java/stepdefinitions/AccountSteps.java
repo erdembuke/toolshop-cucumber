@@ -1,6 +1,7 @@
 package stepdefinitions;
 
 import io.cucumber.java.en.Then;
+import io.cucumber.java.en.When;
 import pages.AccountPage;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -13,6 +14,11 @@ public class AccountSteps {
 
     public AccountSteps(AccountPage accountPage) {
         this.accountPage = accountPage;
+    }
+
+    @When("a guest opens the account page")
+    public void guestOpensTheAccountPage() {
+        accountPage.open();
     }
 
     @Then("the account page should be displayed")

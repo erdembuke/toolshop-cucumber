@@ -119,7 +119,7 @@ Hybrid: HYB-01 is medium; the other 7 are complex.
 | UI-AUTH-23 | Password shorter than 3 characters (`a`) | "Password length is invalid" in `password-error` | P3 | Y | `SRC` (`minLength(3)`) + `RUN`; automated in `features/ui/login.feature` |
 | UI-AUTH-07 | 4th login after 3 wrong passwords (fresh user) | "Account locked, too many failed attempts. Please contact the administrator." Correct password is also rejected | P2 | N | `API` text and count; UI shows the API error text per `SRC` |
 | UI-AUTH-08 | Password field masks input, toggle reveals it | Input type switches between password and text | P3 | N | `UNVERIFIED` |
-| UI-AUTH-09 | Open `/account` while logged out | Redirected to the login page | P2 | N | `UNVERIFIED` |
+| UI-AUTH-09 | Open `/account` while logged out | Redirected to `/auth/login` (asynchronously, after the app loads); same for `/account/profile` and `/account/favorites`  | P2 | N | `RUN`; automated in `features/ui/protected_pages.feature` |
 
 Login page locators (`RUN`): `email`, `password`, `login-submit`, `login-error` (server error), `email-error` and `password-error` (field validation); account page title: `page-title`. Field validation runs in the browser: messages appear after the first submit, then update while typing, and no request is sent (`RUN`).
 
