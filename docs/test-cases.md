@@ -37,6 +37,7 @@ If an `UNVERIFIED` result turns out wrong at build time, fix it here first, then
 | `@auth`, `@catalog`, `@cart`, `@checkout`, `@account`, `@contact`, `@i18n`, `@users` | Feature area | Local focus runs |
 | `@negative` | Invalid input, error paths | Part of regression |
 | `@known-issue` | Asserts current, odd behaviour (e.g. API accepts invalid email) | Regression; review if the site changes |
+| `@shared-account` | Depends on a shared demo account (e.g. admin) that anyone on the internet can lock | Exclude from the PR gate: `@smoke and not @shared-account` |
 | `@wip` | Not ready, excluded by default (`cucumber.filter.tags=not @wip`) | Never in CI |
 | `@serial` | Must not run in parallel (shared account state) | Separate non-parallel job |
 
@@ -48,7 +49,7 @@ If an `UNVERIFIED` result turns out wrong at build time, fix it here first, then
 | `customer@practicesoftwaretesting.com` | `welcome01` | Do not use in automated tests. Locked since at least 2026-12-03 (login returns 423) | `API` |
 | `customer2@practicesoftwaretesting.com` | `welcome01` | Manual exploration only | `API` (login 200 on 2026-12-03) |
 | `customer3@practicesoftwaretesting.com` | `pass123` | Manual exploration only; listed in the site README | `UNVERIFIED` |
-| `admin@practicesoftwaretesting.com` | `welcome01` | Admin role checks (no way to create a fresh admin) | `UNVERIFIED` |
+| `admin@practicesoftwaretesting.com` | `welcome01` | Admin role checks (no way to create a fresh admin); read from secrets (`admin.email`, `admin.password`). Shared, so anyone can lock it | `API` + `RUN` (2026-12-07) |
 
 - **Why fresh users:** the demo accounts are shared with everyone on the internet. On 2026-12-03 `customer@` was locked by someone else, which broke a valid-login test that had done nothing wrong.
 - **How fresh users are created:** through the API (`UserSetup.registerNewCustomer()`), in well under a second. Registering through the UI form takes 3.6 to 7.5 seconds per scenario and makes every logged-in test depend on the registration form, so the UI form is used only by the registration cases (UI-AUTH-10 to 16).
@@ -111,14 +112,14 @@ Hybrid: HYB-01 is medium; the other 7 are complex.
 | ID | Scenario | Expected result | Priority | DD | Evidence |
 | --- | --- | --- | --- | --- | --- |
 | UI-AUTH-01 | Fresh customer (created through the API) logs in | Account page opens; `data-test=page-title` shows "My account" | P1 | N | `RUN`; automated in `features/ui/login.feature` |
-| UI-AUTH-02 | Admin logs in with valid credentials | Admin area opens | P2 | N | `UNVERIFIED` |
+| UI-AUTH-02 | Admin logs in with valid credentials | Redirected to `/admin/dashboard`; `page-title` shows "Sales over the years" | P2 | N | `RUN`; automated in `features/ui/login.feature`. Uses the shared admin account from secrets: anyone can lock it |
 | UI-AUTH-03 | Login with wrong password (fresh user) | "Invalid email or password" | P1 | N | `SRC` + `RUN`; automated in `features/ui/login.feature`|
 | UI-AUTH-04 | Login with unregistered email | "Invalid email or password" in `data-test=login-error` (API returns the same 401 for unknown email and wrong password, UI maps it to one text) | P2 | N | `RUN` + `API`; automated in `features/ui/login.feature` |
 | UI-AUTH-05 | Empty email and/or password | "Email is required" in `email-error` / "Password is required" in `password-error` | P2 | Y | `SRC` + `RUN`; automated in `features/ui/login.feature` |
 | UI-AUTH-06 | Malformed email (`abc`, `abc@`, `@x.com`) | "Email format is invalid" in `email-error`. Note: `abc@x` passes the client-side check and gets the server's generic login error | P2 | Y | `RUN` (`abc`, `abc@`, `@x.com`); automated in `features/ui/login.feature` |
 | UI-AUTH-23 | Password shorter than 3 characters (`a`) | "Password length is invalid" in `password-error` | P3 | Y | `SRC` (`minLength(3)`) + `RUN`; automated in `features/ui/login.feature` |
 | UI-AUTH-07 | 4th login after 3 wrong passwords (fresh user) | "Account locked, too many failed attempts. Please contact the administrator." Correct password is also rejected | P2 | N | `API` text and count; UI shows the API error text per `SRC` |
-| UI-AUTH-08 | Password field masks input, toggle reveals it | Input type switches between password and text | P3 | N | `UNVERIFIED` |
+| UI-AUTH-08 | Password field masks input, toggle reveals it | Input type switches between password and text | P3 | N | Toggle button exists on the login form (checked manually 2026-12-07); locator and behaviour in code `UNVERIFIED` |
 | UI-AUTH-09 | Open `/account` while logged out | Redirected to `/auth/login` (asynchronously, after the app loads); same for `/account/profile` and `/account/favorites`  | P2 | N | `RUN`; automated in `features/ui/protected_pages.feature` |
 
 Login page locators (`RUN`): `email`, `password`, `login-submit`, `login-error` (server error), `email-error` and `password-error` (field validation); account page title: `page-title`. Field validation runs in the browser: messages appear after the first submit, then update while typing, and no request is sent (`RUN`).
@@ -396,7 +397,7 @@ We don't need to automate every case. Whatever is left after a wave is free prac
 - [ ] HYB-02: how does the UI pick up a cart created through the API?
 - [ ] Duplicate email on register: which text does the UI show (i18n or API)?
 - [ ] How long does the 3-attempt account lock last? Does `customer@` ever unlock?
-- [ ] Admin account `admin@practicesoftwaretesting.com` / `welcome01`: does it still work?
+- [x] Admin account `admin@practicesoftwaretesting.com` / `welcome01`: works (2026-12-07), lands on `/admin/dashboard`.
 
 ### Sources
 

@@ -23,7 +23,7 @@ public class AccountSteps {
 
     @Then("the account page should be displayed")
     public void theAccountPageShouldBeDisplayed() {
-        assertThat(accountPage.getPageTitle()).isEqualTo(ACCOUNT_PAGE_TITLE);
+        assertThat(accountPage.getHeading()).isEqualTo(ACCOUNT_PAGE_TITLE);
     }
 
 }

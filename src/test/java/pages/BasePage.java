@@ -21,6 +21,7 @@ import java.util.List;
  */
 public abstract class BasePage {
 
+    protected static final By HEADING = dataTest("page-title");
     private final Logger log = LoggerFactory.getLogger(getClass());
     private final WebDriver driver;
     private final WebDriverWait wait;
@@ -38,7 +39,16 @@ public abstract class BasePage {
         return driver.getCurrentUrl();
     }
 
-    /** Locator for the site's test attributes: dataTest("email") finds [data-test='email']. */
+    /**
+     * The page's main heading, e.g. "My account". Not the browser tab title (see getTitle).
+     */
+    public String getHeading() {
+        return getText(HEADING);
+    }
+
+    /**
+     * Locator for the site's test attributes: dataTest("email") finds [data-test='email'].
+     */
     protected static By dataTest(String value) {
         return By.cssSelector("[data-test='" + value + "']");
     }
@@ -52,7 +62,9 @@ public abstract class BasePage {
         wait.until(ExpectedConditions.elementToBeClickable(locator)).click();
     }
 
-    /** Never logs the text itself: it may be a password */
+    /**
+     * Never logs the text itself: it may be a password
+     */
     protected void type(By locator, String text) {
         log.debug("Typing into {}", locator);
         WebElement element = waitForVisible(locator);
@@ -74,7 +86,9 @@ public abstract class BasePage {
         return waitForVisible(locator).getText();
     }
 
-    /** Waits until at least one matching element is visible, then returns the texts of all of them. */
+    /**
+     * Waits until at least one matching element is visible, then returns the texts of all of them.
+     */
     protected List<String> getTexts(By locator) {
         return wait.until(ExpectedConditions.visibilityOfAllElementsLocatedBy(locator))
                 .stream()
@@ -82,13 +96,17 @@ public abstract class BasePage {
                 .toList();
     }
 
-    /** Checks the page as it is right now, without waiting */
+    /**
+     * Checks the page as it is right now, without waiting
+     */
     protected boolean isDisplayed(By locator) {
         List<WebElement> elements = driver.findElements(locator);
         return !elements.isEmpty() && elements.get(0).isDisplayed();
     }
 
-    /** Waits for a navigation or redirect to finish, e.g. waitForUrlContaining("/auth/login"). */
+    /**
+     * Waits for a navigation or redirect to finish, e.g. waitForUrlContaining("/auth/login").
+     */
     protected void waitForUrlContaining(String fragment) {
         wait.until(ExpectedConditions.urlContains(fragment));
     }
@@ -96,5 +114,6 @@ public abstract class BasePage {
     protected WebElement waitForVisible(By locator) {
         return wait.until(ExpectedConditions.visibilityOfElementLocated(locator));
     }
+
 
 }
