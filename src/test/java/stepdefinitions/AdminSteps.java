@@ -1,6 +1,5 @@
 package stepdefinitions;
 
-import core.context.ScenarioContext;
 import io.cucumber.java.en.Then;
 import pages.AdminDashboardPage;
 
@@ -11,7 +10,7 @@ public class AdminSteps {
     private final AdminDashboardPage adminDashboardPage;
 
 
-    public AdminSteps(AdminDashboardPage adminDashboardPage, ScenarioContext context) {
+    public AdminSteps(AdminDashboardPage adminDashboardPage) {
         this.adminDashboardPage = adminDashboardPage;
     }
 
