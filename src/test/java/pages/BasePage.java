@@ -34,6 +34,10 @@ public abstract class BasePage {
         return driver.getTitle();
     }
 
+    public String getCurrentUrl() {
+        return driver.getCurrentUrl();
+    }
+
     /** Locator for the site's test attributes: dataTest("email") finds [data-test='email']. */
     protected static By dataTest(String value) {
         return By.cssSelector("[data-test='" + value + "']");
@@ -84,7 +88,12 @@ public abstract class BasePage {
         return !elements.isEmpty() && elements.get(0).isDisplayed();
     }
 
-    private WebElement waitForVisible(By locator) {
+    /** Waits for a navigation or redirect to finish, e.g. waitForUrlContaining("/auth/login"). */
+    protected void waitForUrlContaining(String fragment) {
+        wait.until(ExpectedConditions.urlContains(fragment));
+    }
+
+    protected WebElement waitForVisible(By locator) {
         return wait.until(ExpectedConditions.visibilityOfElementLocated(locator));
     }
 

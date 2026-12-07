@@ -33,4 +33,10 @@ public class LoginPage extends BasePage {
         return getText(dataTest(field + "-error"));
     }
 
+    /** Waits until the browser is on the login page and the form is rendered. */
+    public void waitUntilOpen() {
+        waitForUrlContaining(PATH);
+        waitForVisible(EMAIL_INPUT);
+    }
+
 }
