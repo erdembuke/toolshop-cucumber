@@ -2,10 +2,8 @@ package stepdefinitions;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-import api.models.User;
+import state.UserState;
 import core.config.ConfigReader;
-import core.context.ContextKey;
-import core.context.ScenarioContext;
 import io.cucumber.java.en.Given;
 import io.cucumber.java.en.Then;
 import io.cucumber.java.en.When;
@@ -15,11 +13,11 @@ import testdata.UserData;
 public class LoginSteps {
 
     private final LoginPage loginPage;
-    private final ScenarioContext context;
+    private final UserState userState;
 
-    public LoginSteps(LoginPage loginPage, ScenarioContext context) {
+    public LoginSteps(LoginPage loginPage, UserState userState) {
         this.loginPage = loginPage;
-        this.context = context;
+        this.userState = userState;
     }
 
     @Given("the user is on the login page")
@@ -34,12 +32,13 @@ public class LoginSteps {
 
     @When("the customer logs in with a wrong password")
     public void theCustomerLogsInWithWrongPassword() {
-        loginPage.loginAs(currentUser().email(), UserData.WRONG_PASSWORD);
+        loginPage.loginAs(userState.getCurrentUser().email(), UserData.WRONG_PASSWORD);
     }
 
     @When("the customer logs in")
     public void theCustomerLogsIn() {
-        loginPage.loginAs(currentUser().email(), currentUser().password());
+        loginPage.loginAs(userState.getCurrentUser().email(),
+                          userState.getCurrentUser().password());
     }
 
     @When("the admin logs in")
@@ -66,10 +65,6 @@ public class LoginSteps {
     @Then("the login error should be {string}")
     public void theLoginErrorShouldBe(String expectedMessage) {
         assertThat(loginPage.getErrorMessage()).isEqualTo(expectedMessage);
-    }
-
-    private User currentUser() {
-        return context.get(ContextKey.CURRENT_USER, User.class);
     }
 
 
