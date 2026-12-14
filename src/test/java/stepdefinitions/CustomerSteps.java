@@ -23,4 +23,9 @@ public class CustomerSteps {
         userState.setCurrentUser(userSetup.registerNewCustomer());
     }
 
+    @Given("the customer has failed to log in {int} times")
+    public void theCustomerHasFailedToLogInTimes(int times) {
+        userSetup.failLogins(userState.getCurrentUser(), times);
+    }
+
 }

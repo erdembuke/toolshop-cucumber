@@ -68,7 +68,7 @@ Things the framework already handles, recorded here so nobody removes them by ac
 
 ## Complexity tiers
 
-UI: 28 simple, 41 medium, 19 complex. API: 31 simple, 18 medium, 7 complex. We write the simple tier first.
+UI: 28 simple, 42 medium, 18 complex. API: 31 simple, 18 medium, 7 complex. We write the simple tier first.
 
 | Tier | UI rule | API rule |
 | --- | --- | --- |
@@ -80,7 +80,7 @@ UI: 28 simple, 41 medium, 19 complex. API: 31 simple, 18 medium, 7 complex. We w
 
 | Area | Simple | Medium | Complex |
 | --- | --- | --- | --- |
-| Auth | AUTH-02, 04, 05, 06, 08, 09, 16, 20, 23 | AUTH-01, 03, 10, 11, 12, 13, 14, 15, 17, 18, 19, 22 | AUTH-07, 21 |
+| Auth | AUTH-02, 04, 05, 06, 08, 09, 16, 20, 23 | AUTH-01, 03, 07, 10, 11, 12, 13, 14, 15, 17, 18, 19, 22 | AUTH-21 |
 | Catalog | CAT-01, 02, 03, 06, 15 | CAT-04, 05, 07, 08, 10, 11, 12, 13, 16 | CAT-09, 14 |
 | Product | PRD-02, 03, 04, 05, 06 | PRD-01, 07, 08 | - |
 | Cart | CART-01 | CART-02, 03, 04, 05, 06, 07, 08 | CART-09 |
@@ -118,7 +118,7 @@ Hybrid: HYB-01 is medium; the other 7 are complex.
 | UI-AUTH-05 | Empty email and/or password | "Email is required" in `email-error` / "Password is required" in `password-error` | P2 | Y | `SRC` + `RUN`; automated in `features/ui/login.feature` |
 | UI-AUTH-06 | Malformed email (`abc`, `abc@`, `@x.com`) | "Email format is invalid" in `email-error`. Note: `abc@x` passes the client-side check and gets the server's generic login error | P2 | Y | `RUN` (`abc`, `abc@`, `@x.com`); automated in `features/ui/login.feature` |
 | UI-AUTH-23 | Password shorter than 3 characters (`a`) | "Password length is invalid" in `password-error` | P3 | Y | `SRC` (`minLength(3)`) + `RUN`; automated in `features/ui/login.feature` |
-| UI-AUTH-07 | 4th login after 3 wrong passwords (fresh user) | "Account locked, too many failed attempts. Please contact the administrator." Correct password is also rejected | P2 | N | `API` text and count; UI shows the API error text per `SRC` |
+| UI-AUTH-07 | Login with the correct password after 3 wrong passwords (fresh user; the 3 failures are sent through the API) | "Account locked, too many failed attempts. Please contact the administrator." Correct password is also rejected | P2 | N | `API` + `RUN`; automated in `features/ui/login.feature`. The failures go through the API because the UI keeps the old error on screen, so repeated UI attempts cannot be synchronised |
 | UI-AUTH-08 | Password field masks input, toggle reveals it | Input type switches between password and text | P3 | N | Toggle button exists on the login form (checked manually 2026-12-07); locator and behaviour in code `UNVERIFIED` |
 | UI-AUTH-09 | Open `/account` while logged out | Redirected to `/auth/login` (asynchronously, after the app loads); same for `/account/profile` and `/account/favorites`  | P2 | N | `RUN`; automated in `features/ui/protected_pages.feature` |
 

@@ -26,6 +26,13 @@ Feature: Login page
     When the customer logs in with a wrong password
     Then the login error should be "Invalid email or password"
 
+  @negative @UI-AUTH-07
+  Scenario: Account is locked after three failed logins
+    Given a registered customer
+    And the customer has failed to log in 3 times
+    When the customer logs in
+    Then the login error should be "Account locked, too many failed attempts. Please contact the administrator."
+
   @negative
   Scenario Outline: Login form validation: <case>
     When the user logs in with email "<email>" and password "<password>"
