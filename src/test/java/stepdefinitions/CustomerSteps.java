@@ -1,7 +1,7 @@
 package stepdefinitions;
 
-import state.UserState;
 import io.cucumber.java.en.Given;
+import state.UserState;
 import testdata.UserSetup;
 
 /**

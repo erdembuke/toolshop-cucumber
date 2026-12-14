@@ -1,14 +1,14 @@
 package stepdefinitions;
 
-import static org.assertj.core.api.Assertions.assertThat;
-
 import api.UserApi;
 import api.models.User;
-import state.ApiState;
-import state.UserState;
 import io.cucumber.java.en.Then;
 import io.cucumber.java.en.When;
+import state.ApiState;
+import state.UserState;
 import testdata.UserData;
+
+import static org.assertj.core.api.Assertions.assertThat;
 
 public class UserApiSteps {
 

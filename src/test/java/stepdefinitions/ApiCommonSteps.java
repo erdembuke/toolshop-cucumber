@@ -1,10 +1,10 @@
 package stepdefinitions;
 
-import static org.assertj.core.api.Assertions.assertThat;
-
-import state.ApiState;
 import io.cucumber.java.en.Then;
 import io.restassured.response.Response;
+import state.ApiState;
+
+import static org.assertj.core.api.Assertions.assertThat;
 
 /** Checks that apply to the response of any API call. */
 public class ApiCommonSteps {
