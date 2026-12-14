@@ -1,8 +1,7 @@
 package stepdefinitions;
 
-import core.context.ContextKey;
-import core.context.ScenarioContext;
 import io.cucumber.java.en.Given;
+import state.UserState;
 import testdata.UserSetup;
 
 /**
@@ -11,17 +10,17 @@ import testdata.UserSetup;
 public class CustomerSteps {
 
     private final UserSetup userSetup;
-    private final ScenarioContext context;
+    private final UserState userState;
 
 
-    public CustomerSteps(UserSetup userSetup, ScenarioContext context) {
+    public CustomerSteps(UserSetup userSetup, UserState userState) {
         this.userSetup = userSetup;
-        this.context = context;
+        this.userState = userState;
     }
 
     @Given("a registered customer")
     public void aRegisteredCustomer() {
-        context.set(ContextKey.CURRENT_USER, userSetup.registerNewCustomer());
+        userState.setCurrentUser(userSetup.registerNewCustomer());
     }
 
 }

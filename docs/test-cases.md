@@ -55,7 +55,7 @@ If an `UNVERIFIED` result turns out wrong at build time, fix it here first, then
 - **How fresh users are created:** through the API (`UserSetup.registerNewCustomer()`), in well under a second. Registering through the UI form takes 3.6 to 7.5 seconds per scenario and makes every logged-in test depend on the registration form, so the UI form is used only by the registration cases (UI-AUTH-10 to 16).
 - **Account lockout (`API`):** 3 wrong passwords in a row lock the account; the 4th attempt returns 423, even with the correct password. How long the lock lasts is unknown. Wrong-password tests always use a fresh user.
 - Parallel isolation: every fresh user gets a unique email (`<prefix>-<uuid>@example.com`), so parallel scenarios never share an account.
-- Product names, prices and stock are seeded data and may change on a site reset, so assertions use values read at runtime (ScenarioContext) where possible.
+- Product names, prices and stock are seeded data and may change on a site reset, so assertions use values read at runtime and kept in scenario state objects (for example a future `CartState`) where possible.
 - Credentials and base URLs live in config/secrets, never in feature files; features reference roles like "a registered customer".
 
 ### Environment notes
@@ -182,7 +182,7 @@ Note: the spec says date of birth must be 18 to 75 years ago, but the API accept
 
 | ID | Scenario | Expected result | Priority | DD | Evidence |
 | --- | --- | --- | --- | --- | --- |
-| UI-PRD-01 | Open a product from the grid | Detail name and price equal the card's values (ScenarioContext) | P1 | N | `UNVERIFIED` |
+| UI-PRD-01 | Open a product from the grid | Detail name and price equal the card's values (kept in scenario state) | P1 | N | `UNVERIFIED` |
 | UI-PRD-02 | Detail shows category, brand, description, image | All visible, non-empty | P2 | N | fields exist `API`, display `UNVERIFIED` |
 | UI-PRD-03 | Increase / decrease quantity | Changes by 1; minimum 1 | P2 | N | default 1 `SRC`, min `UNVERIFIED` |
 | UI-PRD-04 | Quantity above 99 | Value capped at 99 and warning "You can order at most 99 of this product." | P3 | Y | `SRC` |
@@ -193,7 +193,7 @@ Note: the spec says date of birth must be 18 to 75 years ago, but the API accept
 
 ## UI: Cart and checkout
 
-22 cases, the main ScenarioContext practice area. Checkout steps are Cart, Sign in, Billing Address, Payment; payment methods are Bank Transfer, Cash on Delivery, Credit Card, Buy Now Pay Later, Gift Card (`SRC`).
+22 cases, the main scenario state practice area: a `CartState` will carry product names, prices and totals between pages. Checkout steps are Cart, Sign in, Billing Address, Payment; payment methods are Bank Transfer, Cash on Delivery, Credit Card, Buy Now Pay Later, Gift Card (`SRC`).
 
 The cart shows Subtotal, Discount and Total, and the code has an eco discount. So Total may differ from the sum of the lines: assert on Subtotal, or calculate the discount, after checking how it is shown (`SRC`).
 
@@ -226,7 +226,7 @@ The cart shows Subtotal, Discount and Total, and the code has an eco discount. S
 | UI-CHK-09 | Buy Now Pay Later: 3, 6, 9 or 12 installments; none picked | Option selectable; without one: "Please select the number of monthly installments." | P3 | Y | `SRC` |
 | UI-CHK-10 | Bank transfer field errors | "Bank name can only contain letters and spaces." / "Account name can contain letters, numbers, spaces, periods, apostrophes, and hyphens." / "Account number must be numeric." | P3 | Y | `SRC` |
 | UI-CHK-11 | No payment method chosen | "Payment method is required." | P2 | N | `SRC` |
-| UI-CHK-12 | Payment step total equals cart total from ScenarioContext | Values match to the cent | P1 | N | `UNVERIFIED` |
+| UI-CHK-12 | Payment step total equals the cart total kept in `CartState` | Values match to the cent | P1 | N | `UNVERIFIED` |
 | UI-CHK-13 | Order appears in My invoices; cart is empty afterwards | Invoice number from confirmation is listed; cart empty | P2 | N | `UNVERIFIED` |
 
 ## UI: Account, contact, navigation, language
@@ -371,7 +371,7 @@ Hybrid tests set up state through the API (fast, isolated) and verify it in the 
 | UI-AUTH-12 | field, expected error | Validation texts as data |
 | UI-CAT-01 | search term | Same assertion, many inputs |
 | UI-CAT-11 / 12 | sort option label, field, direction | Parameterized sort assertion |
-| UI-CART-02 | product, quantity | ScenarioContext math (price x qty) |
+| UI-CART-02 | product, quantity | Scenario state math (price x qty) |
 | UI-CHK-02 | payment method, details | Strategy per payment type |
 | UI-CHK-07 | field, bad value, expected error | Field validation matrix |
 | UI-I18N-01 | language code, expected nav label | Localization check |
@@ -380,7 +380,7 @@ Hybrid tests set up state through the API (fast, isolated) and verify it in the 
 
 ## Implementation order
 
-The framework architecture is complete (2026-12-06): config and secrets, thread-local driver with fixed browser language, BasePage, logging, Allure with failure screenshots, PicoContainer with ScenarioContext, parallel execution, and the API layer (REST Assured client, user models, API-backed user setup). From here on, waves add only pages, steps and features. Before writing each scenario, open the live page and turn its `UNVERIFIED` parts into `SRC`/`RUN`/`API` (or fix them) in this file.
+The framework architecture is complete (2026-12-06): config and secrets, thread-local driver with fixed browser language, BasePage, logging, Allure with failure screenshots, PicoContainer with per-scenario state objects (`UserState`, `ApiState`; changed from a generic ScenarioContext on 2026-12-14), parallel execution, and the API layer (REST Assured client, user models, API-backed user setup). From here on, waves add only pages, steps and features. Before writing each scenario, open the live page and turn its `UNVERIFIED` parts into `SRC`/`RUN`/`API` (or fix them) in this file.
 
 1. **Wave 1, first cases:** UI-AUTH-04, UI-AUTH-01 (fresh user via API), UI-NAV-01, UI-CAT-01, UI-CON-01. API-USR-01 is already automated.
 2. **Wave 2, rest of the simple tiers:** remaining simple UI cases, incl. first Scenario Outlines (UI-AUTH-05, 06, UI-I18N-01), and the simple API cases (products, categories, brands, payment check).
